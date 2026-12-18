@@ -2,6 +2,8 @@
 
 Run a FastMCP client and server in one Python process. The server checks whether the caller can read a sample note before it runs `read_note`.
 
+[Demo code](demo.py) · [Python tests](test_demo.py) · [Passing CI run](https://github.com/Keedz1Off/fastmcp-case-demo/actions/runs/50319572222)
+
 **Rule.** The server must reject a call without read permission before the tool executes.
 
 ```mermaid
@@ -30,4 +32,4 @@ python -m unittest -v
 
 ## Case study
 
-Stefan Somin compared the original MCP Python SDK with a proposed upstream change. The server rejected the call in both runs. With the original SDK, the client was still waiting after two seconds. With the proposed change, the client received the expected error within that window. [MatrixBound Demo](https://github.com/Keedz1Off/MatrixBound-demo)
+I ran the same regression check against the original MCP Python SDK and a proposed change from upstream. The server rejected the call in both runs. The original client was still waiting after two seconds. The client received the expected error within that window with the proposed change. [MatrixBound Demo](https://github.com/Keedz1Off/MatrixBound-demo)
