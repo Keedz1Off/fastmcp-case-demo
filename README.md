@@ -1,21 +1,30 @@
 # FastMCP — Case Study Demo
 
-A public case study of MCP error delivery, with a runnable tool-permission check. The demo runs a FastMCP client and server in one Python process.
+A runnable permission check for a FastMCP tool and a recorded case study of MCP error delivery.
 
-[Demo code](demo.py) · [Python tests](test_demo.py) · [Passing CI run](https://github.com/Keedz1Off/fastmcp-case-demo/actions/runs/50324066469)
+## Boundary graph
 
-**Rule.** The server must reject a call without read permission before the tool executes.
+**Rule.** The server must check read permission before it runs `read_note`.
 
 ```mermaid
 flowchart LR
-    Client["FastMCP client"] --> Permission{"Read permission?"}
-    Permission -->|Yes| Tool["Tool runs once"] --> Note["Client gets the note"]
-    Permission -->|No| Error["Client gets a permission error"]
+    Rule(["Read permission"]) --- Reader((Reader))
+    Rule --- Guest((Guest))
+    Reader --> Note["Note returned · one tool call"]
+    Guest --> Error["Permission error · zero tool calls"]
+    class Rule boundary
+    class Reader normal
+    class Guest denied
+    classDef boundary fill:#e0e7ff,stroke:#4f46e5,color:#111827,stroke-width:2px
+    classDef normal fill:#dcfce7,stroke:#15803d,color:#14532d,stroke-width:2px
+    classDef denied fill:#fce7f3,stroke:#be185d,color:#831843,stroke-width:2px
 ```
+
+Both scenarios pass when the reply and the call count match the expected behavior. [Boundary matrix](MATRIX.md) · [Python tests](test_demo.py)
 
 ## Run it
 
-In a Python 3.12 virtual environment, run these commands from the repository root.
+Run these commands from the repository root in a Python 3.12 virtual environment.
 
 ```sh
 python -m pip install -r requirements.txt
@@ -23,12 +32,9 @@ python demo.py
 python -m unittest -v
 ```
 
-## What the tests check
+## CI results
 
-- **Reader** receives the sample note. The tool records one call.
-- **Guest** receives a permission error within two seconds. The tool records zero calls.
-
-[`demo.py`](demo.py) sets read permission on the server for each scenario. [`test_demo.py`](test_demo.py) checks the client response and the tool's call log. [GitHub Actions](https://github.com/Keedz1Off/fastmcp-case-demo/actions) runs both tests.
+Open the summary of a run to see the response and tool-call count for each scenario. [GitHub Actions](https://github.com/Keedz1Off/fastmcp-case-demo/actions/workflows/checks.yml)
 
 ## Case study
 
