@@ -1,18 +1,33 @@
-# FastMCP / MCP Python SDK
+# FastMCP Permission Demo
 
-Stefan Somin's case study of a known client error-handling issue.
+Run a FastMCP client and server in one Python process. The server checks whether the caller can read a sample note before it runs `read_note`.
 
-**Expected behavior.** A rejected tool call gives the client an error and leaves the tool uncalled.
+**Rule.** The server must reject a call without read permission before the tool executes.
 
 ```mermaid
 flowchart LR
-    Denied["Server rejects tool call"]
-    Denied --> Before["Original SDK"] --> Wait["Client still waiting after two seconds"]
-    Denied --> After["Proposed upstream fix"] --> Error["Client receives expected error within two seconds"]
+    Client["FastMCP client"] --> Permission{"Read permission?"}
+    Permission -->|Yes| Tool["Tool runs once"] --> Note["Client gets the note"]
+    Permission -->|No| Error["Client gets a permission error"]
 ```
 
-The same regression check ran on both versions. The server rejected the call in both runs. The comparison confirmed delivery of the expected error within the observation window after the proposed change.
+## Run it
 
-Stefan ran the comparison and checked the observations. The change came from the upstream SDK project. The result covers this error-handling scenario.
+In a Python 3.12 virtual environment, run these commands from the repository root.
 
-[MatrixBound Demo](https://github.com/Keedz1Off/MatrixBound-demo)
+```sh
+python -m pip install -r requirements.txt
+python demo.py
+python -m unittest -v
+```
+
+## What the tests check
+
+- **Reader** receives the sample note. The tool records one call.
+- **Guest** receives a permission error within two seconds. The tool records zero calls.
+
+[`demo.py`](demo.py) sets read permission on the server for each scenario. [`test_demo.py`](test_demo.py) checks the client response and the tool's call log. [GitHub Actions](https://github.com/Keedz1Off/fastmcp-case-demo/actions) runs both tests.
+
+## Case study
+
+Stefan Somin compared the original MCP Python SDK with a proposed upstream change. The server rejected the call in both runs. With the original SDK, the client was still waiting after two seconds. With the proposed change, the client received the expected error within that window. [MatrixBound Demo](https://github.com/Keedz1Off/MatrixBound-demo)
