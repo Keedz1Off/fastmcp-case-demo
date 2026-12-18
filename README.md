@@ -1,8 +1,8 @@
-# FastMCP Permission Demo
+# FastMCP — Case Study Demo
 
-Run a FastMCP client and server in one Python process. The server checks whether the caller can read a sample note before it runs `read_note`.
+A public case study of MCP error delivery, with a runnable tool-permission check. The demo runs a FastMCP client and server in one Python process.
 
-[Demo code](demo.py) · [Python tests](test_demo.py) · [Passing CI run](https://github.com/Keedz1Off/fastmcp-case-demo/actions/runs/50319572222)
+[Demo code](demo.py) · [Python tests](test_demo.py) · [Passing CI run](https://github.com/Keedz1Off/fastmcp-case-demo/actions/runs/50324066469)
 
 **Rule.** The server must reject a call without read permission before the tool executes.
 
@@ -32,4 +32,10 @@ python -m unittest -v
 
 ## Case study
 
-I ran the same regression check against the original MCP Python SDK and a proposed change from upstream. The server rejected the call in both runs. The original client was still waiting after two seconds. The client received the expected error within that window with the proposed change. [MatrixBound Demo](https://github.com/Keedz1Off/MatrixBound-demo)
+**Expected behavior.** When the server rejects a tool call, the client should get an error and the tool should stay uncalled.
+
+**What went wrong.** With the original MCP Python SDK, the server rejected the call before tool execution. The client was still waiting at the two-second cutoff.
+
+**What I verified.** I ran the same regression check against the original SDK and an upstream proposal. The proposal delivered the expected error within the observation window. The tool stayed blocked in both runs.
+
+[MatrixBound Case Study Demos](https://github.com/Keedz1Off/MatrixBound-demo)
